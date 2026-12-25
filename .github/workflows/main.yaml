@@ -82,25 +82,3 @@ jobs:
       env:
         DRUPAL_ENDPOINT: 8
         AWS_EC2_METADATA_DISABLED: true # see: https://github.com/aws/aws-cli/issues/5262#issuecomment-705832151
-
-  trigger-lightning_dxpr_project-exec-composer-install:
-    needs: [build-publish]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    if: github.ref == 'refs/heads/8'
-    steps:
-    - name: Configure for the trigger
-      id: trigger-config
-      run: |
-        PAYLOAD="{\
-        \"repository\": {\"GITHUB_REF\": \"$GITHUB_REF\", \"GITHUB_SHA\": \"$GITHUB_SHA\"}\
-        }"
-
-        echo "payload<<EOF"$'\n'"$PAYLOAD"$'\n'EOF >> $GITHUB_OUTPUT
-
-    - uses: peter-evans/repository-dispatch@v3
-      with:
-        token: ${{ secrets.GH_PAT }}
-        event-type: exec-composer-install
-        client-payload: ${{ steps.trigger-config.outputs.payload }}
-        repository: ${{ github.repository_owner }}/lightning_dxpr_project
